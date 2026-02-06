@@ -16,22 +16,22 @@ class NumeroController extends Controller
         return view('welcome');
     }
 
-    public function store(NumRequest $request)
-    {
-DB::transaction(function () use ($request) {
-    $ultimo = registros::lockForUpdate()->latest('id')->first();
-    $numero = $ultimo ? $ultimo->numero + 1 : 1;
+   public function store(NumRequest $request){
 
-    $registro = registros::create([
-        'numero' => $numero
-    ]);
-
-    Http::post('https://transorbital-crowingly-brittney.ngrok-free.dev/api/papa', [
-        'numero' => $registro->numero
-    ]);
-});
-
-        return response()->json(['message' => 'Número registrado y enviado con éxito.']);
+        $numeroRecibido = $request->numero;
+        
+        if (registros::where('numero', $numeroRecibido)->exists()) {
+            return response()->json(["status" => "ya procesado", "numero" => $numeroRecibido], 200);
+        }
+        
+        
+        $registro = registros::create($request->validated());
+        $datos = ['numero' => $registro->numero + 1]; 
+        Sleep::for(rand(1, 5))->seconds();
+        
+       Http::post('https://irmgard-nonvinous-unsolidly.ngrok-free.dev/api/numero', $datos)->withAddedHeader('Accept', 'application/json');
+        
+        return response()->json(["status" => "ok", "data" => $registro], 200);
     }
 
 }
